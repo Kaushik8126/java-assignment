@@ -1,0 +1,16 @@
+/Users/kaushikmondal/Downloads/FnCS_Casestudy2/fcs-interview-code-assignment-main/java-assignment/src/test/java/com/fulfilment/application/monolith/warehouses/domain/usecases/CreateWarehouseUseCaseTest.java
+/Users/kaushikmondal/Downloads/FnCS_Casestudy2/fcs-interview-code-assignment-main/java-assignment/src/test/java/com/fulfilment/application/monolith/warehouses/domain/util/AfterCompletionTransactionsTest.java
+/Users/kaushikmondal/Downloads/FnCS_Casestudy2/fcs-interview-code-assignment-main/java-assignment/src/test/java/com/fulfilment/application/monolith/warehouses/domain/usecases/ArchiveWarehouseUseCaseTest.java
+/Users/kaushikmondal/Downloads/FnCS_Casestudy2/fcs-interview-code-assignment-main/java-assignment/src/test/java/com/fulfilment/application/monolith/products/ProductEndpointTest.java
+/Users/kaushikmondal/Downloads/FnCS_Casestudy2/fcs-interview-code-assignment-main/java-assignment/src/test/java/com/fulfilment/application/monolith/stores/StoreResourceTest.java
+/Users/kaushikmondal/Downloads/FnCS_Casestudy2/fcs-interview-code-assignment-main/java-assignment/src/test/java/com/fulfilment/application/monolith/warehouses/adapters/restapi/WarehouseApiBeanTest.java
+/Users/kaushikmondal/Downloads/FnCS_Casestudy2/fcs-interview-code-assignment-main/java-assignment/src/test/java/com/fulfilment/application/monolith/warehouses/domain/usecases/WarehouseStoreStub.java
+/Users/kaushikmondal/Downloads/FnCS_Casestudy2/fcs-interview-code-assignment-main/java-assignment/src/test/java/com/fulfilment/application/monolith/warehouses/domain/usecases/ReplaceWarehouseUseCaseTest.java
+/Users/kaushikmondal/Downloads/FnCS_Casestudy2/fcs-interview-code-assignment-main/java-assignment/src/test/java/com/fulfilment/application/monolith/warehouses/adapters/restapi/WarehouseResourceTest.java
+/Users/kaushikmondal/Downloads/FnCS_Casestudy2/fcs-interview-code-assignment-main/java-assignment/src/test/java/com/fulfilment/application/monolith/warehouses/adapters/database/WarehouseRepositoryTest.java
+/Users/kaushikmondal/Downloads/FnCS_Casestudy2/fcs-interview-code-assignment-main/java-assignment/src/test/java/com/fulfilment/application/monolith/warehouses/adapters/restapi/WarehouseEndpointIT.java
+/Users/kaushikmondal/Downloads/FnCS_Casestudy2/fcs-interview-code-assignment-main/java-assignment/src/test/java/com/fulfilment/application/monolith/fulfillment/FulfillmentAssignmentResourceTest.java
+/Users/kaushikmondal/Downloads/FnCS_Casestudy2/fcs-interview-code-assignment-main/java-assignment/src/test/java/com/fulfilment/application/monolith/warehouses/domain/models/WarehouseModelTest.java
+/Users/kaushikmondal/Downloads/FnCS_Casestudy2/fcs-interview-code-assignment-main/java-assignment/src/test/java/com/fulfilment/application/monolith/location/LocationGatewayTest.java
+/Users/kaushikmondal/Downloads/FnCS_Casestudy2/fcs-interview-code-assignment-main/java-assignment/src/test/java/com/fulfilment/application/monolith/fulfillment/FulfillmentAssignmentModelTest.java
+/Users/kaushikmondal/Downloads/FnCS_Casestudy2/fcs-interview-code-assignment-main/java-assignment/src/test/java/com/fulfilment/application/monolith/products/ProductResourceErrorMapperTest.java

@@ -1,0 +1,16 @@
+com/fulfilment/application/monolith/warehouses/domain/usecases/ArchiveWarehouseUseCaseTest.class
+com/fulfilment/application/monolith/warehouses/domain/usecases/WarehouseStoreStub.class
+com/fulfilment/application/monolith/products/ProductEndpointTest.class
+com/fulfilment/application/monolith/warehouses/adapters/restapi/WarehouseApiBeanTest.class
+com/fulfilment/application/monolith/location/LocationGatewayTest.class
+com/fulfilment/application/monolith/warehouses/domain/usecases/ReplaceWarehouseUseCaseTest.class
+com/fulfilment/application/monolith/stores/StoreResourceTest.class
+com/fulfilment/application/monolith/warehouses/domain/models/WarehouseModelTest.class
+com/fulfilment/application/monolith/fulfillment/FulfillmentAssignmentModelTest.class
+com/fulfilment/application/monolith/fulfillment/FulfillmentAssignmentResourceTest.class
+com/fulfilment/application/monolith/warehouses/adapters/database/WarehouseRepositoryTest.class
+com/fulfilment/application/monolith/warehouses/domain/usecases/CreateWarehouseUseCaseTest.class
+com/fulfilment/application/monolith/warehouses/domain/util/AfterCompletionTransactionsTest.class
+com/fulfilment/application/monolith/products/ProductResourceErrorMapperTest.class
+com/fulfilment/application/monolith/warehouses/adapters/restapi/WarehouseResourceTest.class
+com/fulfilment/application/monolith/warehouses/adapters/restapi/WarehouseEndpointIT.class

@@ -1,0 +1,210 @@
+<?xml version="1.0" encoding="UTF-8"?><!DOCTYPE html PUBLIC "-//W3C//DTD XHTML 1.0 Strict//EN" "http://www.w3.org/TR/xhtml1/DTD/xhtml1-strict.dtd"><html xmlns="http://www.w3.org/1999/xhtml" lang="en"><head><meta http-equiv="Content-Type" content="text/html;charset=UTF-8"/><link rel="stylesheet" href="../jacoco-resources/report.css" type="text/css"/><link rel="shortcut icon" href="../jacoco-resources/report.gif" type="image/gif"/><title>FulfillmentAssignmentService.java</title><link rel="stylesheet" href="../jacoco-resources/prettify.css" type="text/css"/><script type="text/javascript" src="../jacoco-resources/prettify.js"></script></head><body onload="window['PR_TAB_WIDTH']=4;prettyPrint()"><div class="breadcrumb" id="breadcrumb"><span class="info"><a href="../jacoco-sessions.html" class="el_session">Sessions</a></span><a href="../index.html" class="el_report">java-code-assignment</a> &gt; <a href="index.source.html" class="el_package">com.fulfilment.application.monolith.fulfillment</a> &gt; <span class="el_source">FulfillmentAssignmentService.java</span></div><h1>FulfillmentAssignmentService.java</h1><pre class="source lang-java linenums">package com.fulfilment.application.monolith.fulfillment;
+
+import com.fulfilment.application.monolith.products.Product;
+import com.fulfilment.application.monolith.stores.Store;
+import com.fulfilment.application.monolith.warehouses.adapters.database.DbWarehouse;
+import jakarta.enterprise.context.ApplicationScoped;
+import jakarta.persistence.EntityManager;
+import jakarta.persistence.LockModeType;
+import jakarta.persistence.PersistenceContext;
+import jakarta.transaction.Transactional;
+import jakarta.ws.rs.NotFoundException;
+import jakarta.ws.rs.WebApplicationException;
+import jakarta.ws.rs.core.Response;
+import java.util.List;
+
+@ApplicationScoped
+<span class="fc" id="L17">public class FulfillmentAssignmentService {</span>
+
+  @PersistenceContext EntityManager entityManager;
+
+  @Transactional
+  public FulfillmentAssignmentResponse assign(long storeId, long productId, String warehouseId) {
+<span class="fc" id="L23">    Store store = entityManager.find(Store.class, storeId, LockModeType.PESSIMISTIC_WRITE);</span>
+<span class="fc bfc" id="L24" title="All 2 branches covered.">    if (store == null) {</span>
+<span class="fc" id="L25">      throw new NotFoundException(&quot;Store with id of &quot; + storeId + &quot; does not exist.&quot;);</span>
+    }
+
+<span class="fc" id="L28">    Product product = entityManager.find(Product.class, productId);</span>
+<span class="fc bfc" id="L29" title="All 2 branches covered.">    if (product == null) {</span>
+<span class="fc" id="L30">      throw new NotFoundException(&quot;Product with id of &quot; + productId + &quot; does not exist.&quot;);</span>
+    }
+
+<span class="fc" id="L33">    DbWarehouse warehouse =</span>
+<span class="fc" id="L34">        entityManager.find(DbWarehouse.class, warehouseId, LockModeType.PESSIMISTIC_WRITE);</span>
+<span class="pc bpc" id="L35" title="1 of 4 branches missed.">    if (warehouse == null || warehouse.archivedAt != null) {</span>
+<span class="fc" id="L36">      throw new NotFoundException(</span>
+          &quot;Active warehouse with id of &quot; + warehouseId + &quot; does not exist.&quot;);
+    }
+
+<span class="fc" id="L40">    FulfillmentAssignment existing =</span>
+        entityManager
+<span class="fc" id="L42">            .createQuery(</span>
+                &quot;select assignment from FulfillmentAssignment assignment &quot;
+                    + &quot;where assignment.store = :store and assignment.product = :product &quot;
+                    + &quot;and assignment.warehouse = :warehouse&quot;,
+                FulfillmentAssignment.class)
+<span class="fc" id="L47">            .setParameter(&quot;store&quot;, store)</span>
+<span class="fc" id="L48">            .setParameter(&quot;product&quot;, product)</span>
+<span class="fc" id="L49">            .setParameter(&quot;warehouse&quot;, warehouse)</span>
+<span class="fc" id="L50">            .getResultList()</span>
+<span class="fc" id="L51">            .stream()</span>
+<span class="fc" id="L52">            .findFirst()</span>
+<span class="fc" id="L53">            .orElse(null);</span>
+<span class="fc bfc" id="L54" title="All 2 branches covered.">    if (existing != null) {</span>
+<span class="fc" id="L55">      throw conflict(&quot;This product is already assigned to this warehouse for the store.&quot;);</span>
+    }
+
+<span class="fc" id="L58">    long productWarehouseCount =</span>
+<span class="fc" id="L59">        count(</span>
+            &quot;select count(distinct assignment.warehouse.id) from FulfillmentAssignment assignment &quot;
+                + &quot;where assignment.store.id = :storeId and assignment.product.id = :productId &quot;
+                + &quot;and assignment.warehouse.archivedAt is null&quot;,
+<span class="fc" id="L63">            storeId,</span>
+<span class="fc" id="L64">            productId);</span>
+<span class="fc bfc" id="L65" title="All 2 branches covered.">    if (productWarehouseCount &gt;= 2) {</span>
+<span class="fc" id="L66">      throw conflict(&quot;A product can be fulfilled by at most 2 warehouses per store.&quot;);</span>
+    }
+
+<span class="fc" id="L69">    long storeWarehouseCount =</span>
+<span class="fc" id="L70">        count(</span>
+            &quot;select count(distinct assignment.warehouse.id) from FulfillmentAssignment assignment &quot;
+                + &quot;where assignment.store.id = :storeId and assignment.warehouse.archivedAt is null&quot;,
+<span class="fc" id="L73">            storeId,</span>
+            null);
+<span class="fc bfc" id="L75" title="All 2 branches covered.">    if (storeWarehouseCount &gt;= 3</span>
+<span class="pc bpc" id="L76" title="1 of 2 branches missed.">        &amp;&amp; !isAlreadyFulfilledByStore(storeId, warehouseId)) {</span>
+<span class="fc" id="L77">      throw conflict(&quot;A store can be fulfilled by at most 3 different warehouses.&quot;);</span>
+    }
+
+<span class="fc" id="L80">    long warehouseProductCount =</span>
+<span class="fc" id="L81">        count(</span>
+            &quot;select count(distinct assignment.product.id) from FulfillmentAssignment assignment &quot;
+                + &quot;where assignment.warehouse.id = :warehouseId &quot;
+                + &quot;and assignment.warehouse.archivedAt is null&quot;,
+            null,
+            null,
+            warehouseId);
+<span class="fc bfc" id="L88" title="All 2 branches covered.">    if (warehouseProductCount &gt;= 5</span>
+<span class="pc bpc" id="L89" title="1 of 2 branches missed.">        &amp;&amp; !isAlreadyFulfilledByWarehouse(warehouseId, productId)) {</span>
+<span class="fc" id="L90">      throw conflict(&quot;A warehouse can store at most 5 different product types.&quot;);</span>
+    }
+
+<span class="fc" id="L93">    FulfillmentAssignment assignment = new FulfillmentAssignment(store, product, warehouse);</span>
+<span class="fc" id="L94">    entityManager.persist(assignment);</span>
+<span class="fc" id="L95">    return toResponse(assignment);</span>
+  }
+
+  @Transactional
+  public List&lt;FulfillmentAssignmentResponse&gt; list(long storeId, long productId) {
+<span class="fc bfc" id="L100" title="All 2 branches covered.">    if (entityManager.find(Store.class, storeId) == null) {</span>
+<span class="fc" id="L101">      throw new NotFoundException(&quot;Store with id of &quot; + storeId + &quot; does not exist.&quot;);</span>
+    }
+<span class="fc bfc" id="L103" title="All 2 branches covered.">    if (entityManager.find(Product.class, productId) == null) {</span>
+<span class="fc" id="L104">      throw new NotFoundException(&quot;Product with id of &quot; + productId + &quot; does not exist.&quot;);</span>
+    }
+
+<span class="fc" id="L107">    return entityManager</span>
+<span class="fc" id="L108">        .createQuery(</span>
+            &quot;select assignment from FulfillmentAssignment assignment &quot;
+                + &quot;where assignment.store.id = :storeId and assignment.product.id = :productId &quot;
+                + &quot;and assignment.warehouse.archivedAt is null&quot;,
+            FulfillmentAssignment.class)
+<span class="fc" id="L113">        .setParameter(&quot;storeId&quot;, storeId)</span>
+<span class="fc" id="L114">        .setParameter(&quot;productId&quot;, productId)</span>
+<span class="fc" id="L115">        .getResultList()</span>
+<span class="fc" id="L116">        .stream()</span>
+<span class="fc" id="L117">        .map(FulfillmentAssignmentService::toResponse)</span>
+<span class="fc" id="L118">        .toList();</span>
+  }
+
+  @Transactional
+  public void remove(long storeId, long productId, String warehouseId) {
+<span class="fc" id="L123">    FulfillmentAssignment assignment =</span>
+        entityManager
+<span class="fc" id="L125">            .createQuery(</span>
+                &quot;select assignment from FulfillmentAssignment assignment &quot;
+                    + &quot;where assignment.store.id = :storeId and assignment.product.id = :productId &quot;
+                    + &quot;and assignment.warehouse.id = :warehouseId&quot;,
+                FulfillmentAssignment.class)
+<span class="fc" id="L130">            .setParameter(&quot;storeId&quot;, storeId)</span>
+<span class="fc" id="L131">            .setParameter(&quot;productId&quot;, productId)</span>
+<span class="fc" id="L132">            .setParameter(&quot;warehouseId&quot;, warehouseId)</span>
+<span class="fc" id="L133">            .getResultList()</span>
+<span class="fc" id="L134">            .stream()</span>
+<span class="fc" id="L135">            .findFirst()</span>
+<span class="fc" id="L136">            .orElseThrow(</span>
+<span class="fc" id="L137">                () -&gt; new NotFoundException(&quot;Fulfillment assignment does not exist.&quot;));</span>
+<span class="fc" id="L138">    entityManager.remove(assignment);</span>
+<span class="fc" id="L139">  }</span>
+
+  @Transactional
+  public void removeForProduct(long productId) {
+<span class="fc" id="L143">    entityManager</span>
+<span class="fc" id="L144">        .createQuery(</span>
+            &quot;delete from FulfillmentAssignment assignment where assignment.product.id = :id&quot;)
+<span class="fc" id="L146">        .setParameter(&quot;id&quot;, productId)</span>
+<span class="fc" id="L147">        .executeUpdate();</span>
+<span class="fc" id="L148">  }</span>
+
+  @Transactional
+  public void removeForStore(long storeId) {
+<span class="fc" id="L152">    entityManager</span>
+<span class="fc" id="L153">        .createQuery(&quot;delete from FulfillmentAssignment assignment where assignment.store.id = :id&quot;)</span>
+<span class="fc" id="L154">        .setParameter(&quot;id&quot;, storeId)</span>
+<span class="fc" id="L155">        .executeUpdate();</span>
+<span class="fc" id="L156">  }</span>
+
+  private long count(String jpql, Long storeId, Long productId) {
+<span class="fc" id="L159">    return count(jpql, storeId, productId, null);</span>
+  }
+
+  private long count(String jpql, Long storeId, Long productId, String warehouseId) {
+<span class="fc" id="L163">    var query = entityManager.createQuery(jpql, Long.class);</span>
+<span class="fc bfc" id="L164" title="All 2 branches covered.">    if (storeId != null) {</span>
+<span class="fc" id="L165">      query.setParameter(&quot;storeId&quot;, storeId);</span>
+    }
+<span class="fc bfc" id="L167" title="All 2 branches covered.">    if (productId != null) {</span>
+<span class="fc" id="L168">      query.setParameter(&quot;productId&quot;, productId);</span>
+    }
+<span class="fc bfc" id="L170" title="All 2 branches covered.">    if (warehouseId != null) {</span>
+<span class="fc" id="L171">      query.setParameter(&quot;warehouseId&quot;, warehouseId);</span>
+    }
+<span class="fc" id="L173">    return query.getSingleResult();</span>
+  }
+
+  private boolean isAlreadyFulfilledByStore(long storeId, String warehouseId) {
+<span class="pc bpc" id="L177" title="1 of 2 branches missed.">    return count(</span>
+            &quot;select count(assignment.id) from FulfillmentAssignment assignment &quot;
+                + &quot;where assignment.store.id = :storeId and assignment.warehouse.id = :warehouseId &quot;
+                + &quot;and assignment.warehouse.archivedAt is null&quot;,
+<span class="fc" id="L181">            storeId,</span>
+            null,
+            warehouseId)
+        &gt; 0;
+  }
+
+  private boolean isAlreadyFulfilledByWarehouse(String warehouseId, long productId) {
+<span class="pc bpc" id="L188" title="1 of 2 branches missed.">    return count(</span>
+            &quot;select count(assignment.id) from FulfillmentAssignment assignment &quot;
+                + &quot;where assignment.warehouse.id = :warehouseId and assignment.product.id = :productId &quot;
+                + &quot;and assignment.warehouse.archivedAt is null&quot;,
+            null,
+<span class="fc" id="L193">            productId,</span>
+            warehouseId)
+        &gt; 0;
+  }
+
+  private static FulfillmentAssignmentResponse toResponse(FulfillmentAssignment assignment) {
+<span class="fc" id="L199">    return FulfillmentAssignmentResponse.builder()</span>
+<span class="fc" id="L200">        .storeId(assignment.store.id)</span>
+<span class="fc" id="L201">        .productId(assignment.product.id)</span>
+<span class="fc" id="L202">        .warehouseId(assignment.warehouse.id)</span>
+<span class="fc" id="L203">        .build();</span>
+  }
+
+  private WebApplicationException conflict(String message) {
+<span class="fc" id="L207">    return new WebApplicationException(message, Response.Status.CONFLICT);</span>
+  }
+}
+</pre><div class="footer"><span class="right">Created with <a href="http://www.jacoco.org/jacoco">JaCoCo</a> 0.8.15.202606040825</span></div></body></html>

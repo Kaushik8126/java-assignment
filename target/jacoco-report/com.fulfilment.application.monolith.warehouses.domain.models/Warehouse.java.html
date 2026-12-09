@@ -1,0 +1,154 @@
+<?xml version="1.0" encoding="UTF-8"?><!DOCTYPE html PUBLIC "-//W3C//DTD XHTML 1.0 Strict//EN" "http://www.w3.org/TR/xhtml1/DTD/xhtml1-strict.dtd"><html xmlns="http://www.w3.org/1999/xhtml" lang="en"><head><meta http-equiv="Content-Type" content="text/html;charset=UTF-8"/><link rel="stylesheet" href="../jacoco-resources/report.css" type="text/css"/><link rel="shortcut icon" href="../jacoco-resources/report.gif" type="image/gif"/><title>Warehouse.java</title><link rel="stylesheet" href="../jacoco-resources/prettify.css" type="text/css"/><script type="text/javascript" src="../jacoco-resources/prettify.js"></script></head><body onload="window['PR_TAB_WIDTH']=4;prettyPrint()"><div class="breadcrumb" id="breadcrumb"><span class="info"><a href="../jacoco-sessions.html" class="el_session">Sessions</a></span><a href="../index.html" class="el_report">java-code-assignment</a> &gt; <a href="index.source.html" class="el_package">com.fulfilment.application.monolith.warehouses.domain.models</a> &gt; <span class="el_source">Warehouse.java</span></div><h1>Warehouse.java</h1><pre class="source lang-java linenums">package com.fulfilment.application.monolith.warehouses.domain.models;
+
+import java.time.LocalDateTime;
+
+public class Warehouse {
+
+  private String id;
+
+  // unique identifier
+  private String businessUnitCode;
+
+  private String location;
+
+  private Integer capacity;
+
+  private Integer stock;
+
+  private LocalDateTime createdAt;
+
+  private LocalDateTime archivedAt;
+
+  private Warehouse() {}
+
+  public static Builder builder() {
+<span class="fc" id="L25">    return new Builder();</span>
+  }
+
+  public Builder toBuilder() {
+<span class="fc" id="L29">    return new Builder()</span>
+<span class="fc" id="L30">        .id(id)</span>
+<span class="fc" id="L31">        .businessUnitCode(businessUnitCode)</span>
+<span class="fc" id="L32">        .location(location)</span>
+<span class="fc" id="L33">        .capacity(capacity)</span>
+<span class="fc" id="L34">        .stock(stock)</span>
+<span class="fc" id="L35">        .createdAt(createdAt)</span>
+<span class="fc" id="L36">        .archivedAt(archivedAt);</span>
+  }
+
+  public void setId(String id) {
+<span class="fc" id="L40">    this.id = id;</span>
+<span class="fc" id="L41">  }</span>
+
+  public void setBusinessUnitCode(String businessUnitCode) {
+<span class="fc" id="L44">    this.businessUnitCode = businessUnitCode;</span>
+<span class="fc" id="L45">  }</span>
+
+  public void setLocation(String location) {
+<span class="fc" id="L48">    this.location = location;</span>
+<span class="fc" id="L49">  }</span>
+
+  public void setCapacity(Integer capacity) {
+<span class="fc" id="L52">    this.capacity = capacity;</span>
+<span class="fc" id="L53">  }</span>
+
+  public void setStock(Integer stock) {
+<span class="fc" id="L56">    this.stock = stock;</span>
+<span class="fc" id="L57">  }</span>
+
+  public void setCreatedAt(LocalDateTime createdAt) {
+<span class="fc" id="L60">    this.createdAt = createdAt;</span>
+<span class="fc" id="L61">  }</span>
+
+  public void setArchivedAt(LocalDateTime archivedAt) {
+<span class="fc" id="L64">    this.archivedAt = archivedAt;</span>
+<span class="fc" id="L65">  }</span>
+
+  public String getId() {
+<span class="fc" id="L68">    return id;</span>
+  }
+
+  public String getBusinessUnitCode() {
+<span class="fc" id="L72">    return businessUnitCode;</span>
+  }
+
+  public String getLocation() {
+<span class="fc" id="L76">    return location;</span>
+  }
+
+  public Integer getCapacity() {
+<span class="fc" id="L80">    return capacity;</span>
+  }
+
+  public Integer getStock() {
+<span class="fc" id="L84">    return stock;</span>
+  }
+
+  public LocalDateTime getCreatedAt() {
+<span class="fc" id="L88">    return createdAt;</span>
+  }
+
+  public LocalDateTime getArchivedAt() {
+<span class="fc" id="L92">    return archivedAt;</span>
+  }
+
+  public static final class Builder {
+    private String id;
+    private String businessUnitCode;
+    private String location;
+    private Integer capacity;
+    private Integer stock;
+    private LocalDateTime createdAt;
+    private LocalDateTime archivedAt;
+
+    private Builder() {}
+
+    public Builder id(String id) {
+<span class="fc" id="L107">      this.id = id;</span>
+<span class="fc" id="L108">      return this;</span>
+    }
+
+    public Builder businessUnitCode(String businessUnitCode) {
+<span class="fc" id="L112">      this.businessUnitCode = businessUnitCode;</span>
+<span class="fc" id="L113">      return this;</span>
+    }
+
+    public Builder location(String location) {
+<span class="fc" id="L117">      this.location = location;</span>
+<span class="fc" id="L118">      return this;</span>
+    }
+
+    public Builder capacity(Integer capacity) {
+<span class="fc" id="L122">      this.capacity = capacity;</span>
+<span class="fc" id="L123">      return this;</span>
+    }
+
+    public Builder stock(Integer stock) {
+<span class="fc" id="L127">      this.stock = stock;</span>
+<span class="fc" id="L128">      return this;</span>
+    }
+
+    public Builder createdAt(LocalDateTime createdAt) {
+<span class="fc" id="L132">      this.createdAt = createdAt;</span>
+<span class="fc" id="L133">      return this;</span>
+    }
+
+    public Builder archivedAt(LocalDateTime archivedAt) {
+<span class="fc" id="L137">      this.archivedAt = archivedAt;</span>
+<span class="fc" id="L138">      return this;</span>
+    }
+
+    public Warehouse build() {
+<span class="fc" id="L142">      Warehouse warehouse = new Warehouse();</span>
+<span class="fc" id="L143">      warehouse.id = id;</span>
+<span class="fc" id="L144">      warehouse.businessUnitCode = businessUnitCode;</span>
+<span class="fc" id="L145">      warehouse.location = location;</span>
+<span class="fc" id="L146">      warehouse.capacity = capacity;</span>
+<span class="fc" id="L147">      warehouse.stock = stock;</span>
+<span class="fc" id="L148">      warehouse.createdAt = createdAt;</span>
+<span class="fc" id="L149">      warehouse.archivedAt = archivedAt;</span>
+<span class="fc" id="L150">      return warehouse;</span>
+    }
+  }
+}
+</pre><div class="footer"><span class="right">Created with <a href="http://www.jacoco.org/jacoco">JaCoCo</a> 0.8.12.202403310830</span></div></body></html>

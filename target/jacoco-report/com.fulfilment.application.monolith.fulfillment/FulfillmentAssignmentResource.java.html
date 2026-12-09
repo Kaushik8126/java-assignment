@@ -1,0 +1,48 @@
+<?xml version="1.0" encoding="UTF-8"?><!DOCTYPE html PUBLIC "-//W3C//DTD XHTML 1.0 Strict//EN" "http://www.w3.org/TR/xhtml1/DTD/xhtml1-strict.dtd"><html xmlns="http://www.w3.org/1999/xhtml" lang="en"><head><meta http-equiv="Content-Type" content="text/html;charset=UTF-8"/><link rel="stylesheet" href="../jacoco-resources/report.css" type="text/css"/><link rel="shortcut icon" href="../jacoco-resources/report.gif" type="image/gif"/><title>FulfillmentAssignmentResource.java</title><link rel="stylesheet" href="../jacoco-resources/prettify.css" type="text/css"/><script type="text/javascript" src="../jacoco-resources/prettify.js"></script></head><body onload="window['PR_TAB_WIDTH']=4;prettyPrint()"><div class="breadcrumb" id="breadcrumb"><span class="info"><a href="../jacoco-sessions.html" class="el_session">Sessions</a></span><a href="../index.html" class="el_report">java-code-assignment</a> &gt; <a href="index.source.html" class="el_package">com.fulfilment.application.monolith.fulfillment</a> &gt; <span class="el_source">FulfillmentAssignmentResource.java</span></div><h1>FulfillmentAssignmentResource.java</h1><pre class="source lang-java linenums">package com.fulfilment.application.monolith.fulfillment;
+
+import jakarta.enterprise.context.ApplicationScoped;
+import jakarta.inject.Inject;
+import jakarta.ws.rs.DELETE;
+import jakarta.ws.rs.GET;
+import jakarta.ws.rs.POST;
+import jakarta.ws.rs.Path;
+import jakarta.ws.rs.PathParam;
+import jakarta.ws.rs.Produces;
+import jakarta.ws.rs.core.Response;
+import java.util.List;
+
+@Path(&quot;/store/{storeId}/products/{productId}/warehouses&quot;)
+@ApplicationScoped
+@Produces(&quot;application/json&quot;)
+<span class="fc" id="L17">public class FulfillmentAssignmentResource {</span>
+
+  @Inject FulfillmentAssignmentService fulfillmentAssignmentService;
+
+  @POST
+  @Path(&quot;/{warehouseId}&quot;)
+  public Response assign(
+      @PathParam(&quot;storeId&quot;) long storeId,
+      @PathParam(&quot;productId&quot;) long productId,
+      @PathParam(&quot;warehouseId&quot;) String warehouseId) {
+<span class="fc" id="L27">    FulfillmentAssignmentResponse assignment =</span>
+<span class="fc" id="L28">        fulfillmentAssignmentService.assign(storeId, productId, warehouseId);</span>
+<span class="fc" id="L29">    return Response.status(Response.Status.CREATED).entity(assignment).build();</span>
+  }
+
+  @GET
+  public List&lt;FulfillmentAssignmentResponse&gt; list(
+      @PathParam(&quot;storeId&quot;) long storeId, @PathParam(&quot;productId&quot;) long productId) {
+<span class="fc" id="L35">    return fulfillmentAssignmentService.list(storeId, productId);</span>
+  }
+
+  @DELETE
+  @Path(&quot;/{warehouseId}&quot;)
+  public Response remove(
+      @PathParam(&quot;storeId&quot;) long storeId,
+      @PathParam(&quot;productId&quot;) long productId,
+      @PathParam(&quot;warehouseId&quot;) String warehouseId) {
+<span class="fc" id="L44">    fulfillmentAssignmentService.remove(storeId, productId, warehouseId);</span>
+<span class="fc" id="L45">    return Response.noContent().build();</span>
+  }
+}
+</pre><div class="footer"><span class="right">Created with <a href="http://www.jacoco.org/jacoco">JaCoCo</a> 0.8.12.202403310830</span></div></body></html>

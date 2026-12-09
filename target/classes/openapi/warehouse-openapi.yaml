@@ -1,0 +1,540 @@
+openapi: 3.0.3
+info:
+  title: Fulfilment Management API
+  description: API for managing warehouses, products, stores, and product fulfilment assignments.
+  version: 1.0.0
+
+tags:
+  - name: Warehouses
+  - name: Products
+  - name: Stores
+  - name: Fulfilment assignments
+
+paths:
+  /warehouse:
+    get:
+      tags: [Warehouses]
+      operationId: listWarehouses
+      summary: List all warehouses
+      responses:
+        '200':
+          description: Warehouses, including active and archived warehouse records.
+          content:
+            application/json:
+              schema:
+                type: array
+                items:
+                  $ref: '#/components/schemas/Warehouse'
+    post:
+      tags: [Warehouses]
+      operationId: createWarehouse
+      summary: Create a warehouse
+      description: >
+        Creates a warehouse with a generated UUID. The business unit code must be unique
+        among active warehouses; the location must exist and have room for the warehouse
+        count and capacity.
+      requestBody:
+        required: true
+        content:
+          application/json:
+            schema:
+              $ref: '#/components/schemas/WarehouseRequest'
+            example:
+              businessUnitCode: MWH.001
+              location: AMSTERDAM-001
+              capacity: 100
+              stock: 50
+      responses:
+        '201':
+          description: Warehouse created.
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/Warehouse'
+              example:
+                id: 456e8400-e29b-41d4-a716-446655440000
+                businessUnitCode: MWH.001
+                location: AMSTERDAM-001
+                capacity: 100
+                stock: 50
+        '400':
+          description: Required fields, location, capacity, or stock are invalid.
+        '409':
+          description: Business unit code is already active or location limits would be exceeded.
+
+  /warehouse/{id}:
+    parameters:
+      - $ref: '#/components/parameters/WarehouseId'
+    get:
+      tags: [Warehouses]
+      operationId: getWarehouse
+      summary: Get a warehouse by ID
+      responses:
+        '200':
+          description: Warehouse found.
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/Warehouse'
+        '404':
+          description: Warehouse does not exist or is archived.
+    delete:
+      tags: [Warehouses]
+      operationId: archiveWarehouse
+      summary: Archive a warehouse
+      description: Archives the active warehouse; archived warehouses are no longer returned by the ID endpoint.
+      responses:
+        '204':
+          description: Warehouse archived.
+        '404':
+          description: Warehouse does not exist or is already archived.
+
+  /warehouse/{businessUnitCode}/replacement:
+    post:
+      tags: [Warehouses]
+      operationId: replaceWarehouse
+      summary: Replace the active warehouse for a business unit
+      description: >
+        Archives the active warehouse identified by the business unit code and creates its
+        replacement. The body businessUnitCode must match the path parameter. The new
+        warehouse capacity must accommodate the previous warehouse stock, and its stock
+        must match the previous warehouse stock.
+      parameters:
+        - name: businessUnitCode
+          in: path
+          required: true
+          description: Business unit code of the warehouse to replace.
+          schema:
+            type: string
+          example: MWH.001
+      requestBody:
+        required: true
+        content:
+          application/json:
+            schema:
+              $ref: '#/components/schemas/WarehouseRequest'
+            example:
+              businessUnitCode: MWH.001
+              location: AMSTERDAM-002
+              capacity: 150
+              stock: 50
+      responses:
+        '200':
+          description: Replacement warehouse created.
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/Warehouse'
+        '400':
+          description: Request is invalid or replacement business unit code does not match the path.
+        '404':
+          description: Active warehouse for the business unit code does not exist.
+        '409':
+          description: Replacement conflicts with business unit code or location constraints.
+
+  /product:
+    get:
+      tags: [Products]
+      operationId: listProducts
+      summary: List products
+      responses:
+        '200':
+          description: Products ordered by name.
+          content:
+            application/json:
+              schema:
+                type: array
+                items:
+                  $ref: '#/components/schemas/Product'
+    post:
+      tags: [Products]
+      operationId: createProduct
+      summary: Create a product
+      requestBody:
+        required: true
+        content:
+          application/json:
+            schema:
+              $ref: '#/components/schemas/ProductRequest'
+            example:
+              name: Product A
+              description: Example product
+              price: 19.95
+              stock: 25
+      responses:
+        '201':
+          description: Product created.
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/Product'
+        '422':
+          description: Request contains a product ID.
+
+  /product/{id}:
+    parameters:
+      - $ref: '#/components/parameters/EntityId'
+    get:
+      tags: [Products]
+      operationId: getProduct
+      summary: Get a product by ID
+      responses:
+        '200':
+          description: Product found.
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/Product'
+        '404':
+          description: Product does not exist.
+    put:
+      tags: [Products]
+      operationId: replaceProduct
+      summary: Replace a product
+      requestBody:
+        required: true
+        content:
+          application/json:
+            schema:
+              $ref: '#/components/schemas/ProductRequest'
+            example:
+              name: Product A updated
+              description: Updated description
+              price: 21.00
+              stock: 30
+      responses:
+        '200':
+          description: Product updated.
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/Product'
+        '404':
+          description: Product does not exist.
+        '422':
+          description: Product name is required.
+    delete:
+      tags: [Products]
+      operationId: deleteProduct
+      summary: Delete a product
+      description: Deletes the product and its fulfilment assignments.
+      responses:
+        '204':
+          description: Product deleted.
+        '404':
+          description: Product does not exist.
+
+  /store:
+    get:
+      tags: [Stores]
+      operationId: listStores
+      summary: List stores
+      responses:
+        '200':
+          description: Stores ordered by name.
+          content:
+            application/json:
+              schema:
+                type: array
+                items:
+                  $ref: '#/components/schemas/Store'
+    post:
+      tags: [Stores]
+      operationId: createStore
+      summary: Create a store
+      requestBody:
+        required: true
+        content:
+          application/json:
+            schema:
+              $ref: '#/components/schemas/StoreRequest'
+            example:
+              name: Amsterdam Store
+              quantityProductsInStock: 100
+      responses:
+        '201':
+          description: Store created.
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/Store'
+        '422':
+          description: Request contains a store ID.
+
+  /store/{id}:
+    parameters:
+      - $ref: '#/components/parameters/EntityId'
+    get:
+      tags: [Stores]
+      operationId: getStore
+      summary: Get a store by ID
+      responses:
+        '200':
+          description: Store found.
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/Store'
+        '404':
+          description: Store does not exist.
+    put:
+      tags: [Stores]
+      operationId: replaceStore
+      summary: Update a store
+      requestBody:
+        required: true
+        content:
+          application/json:
+            schema:
+              $ref: '#/components/schemas/StoreRequest'
+      responses:
+        '204':
+          description: Store updated.
+        '404':
+          description: Store does not exist.
+        '422':
+          description: Store name is required.
+    patch:
+      tags: [Stores]
+      operationId: patchStore
+      summary: Partially update a store
+      requestBody:
+        required: true
+        content:
+          application/json:
+            schema:
+              $ref: '#/components/schemas/StoreRequest'
+      responses:
+        '200':
+          description: Store updated.
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/Store'
+        '404':
+          description: Store does not exist.
+        '422':
+          description: Store name is required.
+    delete:
+      tags: [Stores]
+      operationId: deleteStore
+      summary: Delete a store
+      description: Deletes the store and its fulfilment assignments.
+      responses:
+        '204':
+          description: Store deleted.
+        '404':
+          description: Store does not exist.
+
+  /store/{storeId}/products/{productId}/warehouses:
+    parameters:
+      - name: storeId
+        in: path
+        required: true
+        description: Store ID.
+        schema:
+          type: integer
+          format: int64
+      - name: productId
+        in: path
+        required: true
+        description: Product ID.
+        schema:
+          type: integer
+          format: int64
+    get:
+      tags: [Fulfilment assignments]
+      operationId: listProductWarehousesForStore
+      summary: List warehouses fulfilling a product for a store
+      responses:
+        '200':
+          description: Active warehouse assignments for the product and store.
+          content:
+            application/json:
+              schema:
+                type: array
+                items:
+                  $ref: '#/components/schemas/FulfillmentAssignment'
+        '404':
+          description: Store or product does not exist.
+
+  /store/{storeId}/products/{productId}/warehouses/{warehouseId}:
+    parameters:
+      - name: storeId
+        in: path
+        required: true
+        description: Store ID.
+        schema:
+          type: integer
+          format: int64
+      - name: productId
+        in: path
+        required: true
+        description: Product ID.
+        schema:
+          type: integer
+          format: int64
+      - $ref: '#/components/parameters/AssignmentWarehouseId'
+    post:
+      tags: [Fulfilment assignments]
+      operationId: assignWarehouseToProductForStore
+      summary: Assign a warehouse to fulfil a product for a store
+      description: >
+        Each product may use at most two warehouses per store, each store may use at most
+        three different warehouses, and each warehouse may hold at most five different
+        product types. Duplicate assignments are rejected.
+      responses:
+        '201':
+          description: Warehouse assignment created.
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/FulfillmentAssignment'
+              example:
+                storeId: 1
+                productId: 2
+                warehouseId: 456e8400-e29b-41d4-a716-446655440000
+        '404':
+          description: Store, product, or active warehouse does not exist.
+        '409':
+          description: Assignment is duplicate or one of the fulfilment limits is exceeded.
+    delete:
+      tags: [Fulfilment assignments]
+      operationId: removeWarehouseAssignment
+      summary: Remove a warehouse assignment
+      responses:
+        '204':
+          description: Warehouse assignment removed.
+        '404':
+          description: Assignment does not exist.
+
+components:
+  parameters:
+    EntityId:
+      name: id
+      in: path
+      required: true
+      description: Numeric entity ID.
+      schema:
+        type: integer
+        format: int64
+    WarehouseId:
+      name: id
+      in: path
+      required: true
+      description: UUID of the warehouse.
+      schema:
+        type: string
+        format: uuid
+    AssignmentWarehouseId:
+      name: warehouseId
+      in: path
+      required: true
+      description: UUID of the warehouse.
+      schema:
+        type: string
+        format: uuid
+  schemas:
+    WarehouseRequest:
+      type: object
+      required:
+        - businessUnitCode
+        - location
+        - capacity
+        - stock
+      properties:
+        businessUnitCode:
+          type: string
+          example: MWH.001
+        location:
+          type: string
+          example: AMSTERDAM-001
+        capacity:
+          type: integer
+          minimum: 0
+          example: 100
+        stock:
+          type: integer
+          minimum: 0
+          example: 50
+    Warehouse:
+      allOf:
+        - $ref: '#/components/schemas/WarehouseRequest'
+        - type: object
+          required: [id]
+          properties:
+            id:
+              type: string
+              format: uuid
+              readOnly: true
+              description: Generated UUID of the warehouse.
+              example: 456e8400-e29b-41d4-a716-446655440000
+    ProductRequest:
+      type: object
+      required: [name]
+      properties:
+        name:
+          type: string
+          maxLength: 40
+          example: Product A
+        description:
+          type: string
+          nullable: true
+          example: Example product
+        price:
+          type: number
+          format: decimal
+          nullable: true
+          example: 19.95
+        stock:
+          type: integer
+          example: 25
+    Product:
+      allOf:
+        - $ref: '#/components/schemas/ProductRequest'
+        - type: object
+          required: [id]
+          properties:
+            id:
+              type: integer
+              format: int64
+              readOnly: true
+              example: 2
+    StoreRequest:
+      type: object
+      required: [name]
+      properties:
+        name:
+          type: string
+          maxLength: 40
+          example: Amsterdam Store
+        quantityProductsInStock:
+          type: integer
+          example: 100
+    Store:
+      allOf:
+        - $ref: '#/components/schemas/StoreRequest'
+        - type: object
+          required: [id]
+          properties:
+            id:
+              type: integer
+              format: int64
+              readOnly: true
+              example: 1
+    FulfillmentAssignment:
+      type: object
+      required: [storeId, productId, warehouseId]
+      properties:
+        storeId:
+          type: integer
+          format: int64
+          example: 1
+        productId:
+          type: integer
+          format: int64
+          example: 2
+        warehouseId:
+          type: string
+          format: uuid
+          example: 456e8400-e29b-41d4-a716-446655440000

@@ -1,0 +1,117 @@
+<?xml version="1.0" encoding="UTF-8"?><!DOCTYPE html PUBLIC "-//W3C//DTD XHTML 1.0 Strict//EN" "http://www.w3.org/TR/xhtml1/DTD/xhtml1-strict.dtd"><html xmlns="http://www.w3.org/1999/xhtml" lang="en"><head><meta http-equiv="Content-Type" content="text/html;charset=UTF-8"/><link rel="stylesheet" href="../jacoco-resources/report.css" type="text/css"/><link rel="shortcut icon" href="../jacoco-resources/report.gif" type="image/gif"/><title>WarehouseResourceImpl.java</title><link rel="stylesheet" href="../jacoco-resources/prettify.css" type="text/css"/><script type="text/javascript" src="../jacoco-resources/prettify.js"></script></head><body onload="window['PR_TAB_WIDTH']=4;prettyPrint()"><div class="breadcrumb" id="breadcrumb"><span class="info"><a href="../jacoco-sessions.html" class="el_session">Sessions</a></span><a href="../index.html" class="el_report">java-code-assignment</a> &gt; <a href="index.source.html" class="el_package">com.fulfilment.application.monolith.warehouses.adapters.restapi</a> &gt; <span class="el_source">WarehouseResourceImpl.java</span></div><h1>WarehouseResourceImpl.java</h1><pre class="source lang-java linenums">package com.fulfilment.application.monolith.warehouses.adapters.restapi;
+
+import com.fulfilment.application.monolith.warehouses.domain.models.Warehouse;
+import com.fulfilment.application.monolith.warehouses.domain.ports.ArchiveWarehouseOperation;
+import com.fulfilment.application.monolith.warehouses.domain.ports.CreateWarehouseOperation;
+import com.fulfilment.application.monolith.warehouses.domain.ports.ReplaceWarehouseOperation;
+import com.fulfilment.application.monolith.warehouses.domain.ports.WarehouseStore;
+import jakarta.enterprise.context.RequestScoped;
+import jakarta.inject.Inject;
+import jakarta.transaction.Transactional;
+import jakarta.ws.rs.BadRequestException;
+import jakarta.ws.rs.Consumes;
+import jakarta.ws.rs.DELETE;
+import jakarta.ws.rs.GET;
+import jakarta.ws.rs.NotFoundException;
+import jakarta.ws.rs.POST;
+import jakarta.ws.rs.Path;
+import jakarta.ws.rs.PathParam;
+import jakarta.ws.rs.Produces;
+import jakarta.ws.rs.core.Response;
+import java.util.List;
+
+@Path(&quot;/warehouse&quot;)
+@RequestScoped
+@Produces(&quot;application/json&quot;)
+@Consumes(&quot;application/json&quot;)
+<span class="fc" id="L27">public class WarehouseResourceImpl implements  WarehouseResource {</span>
+
+  @Inject WarehouseStore warehouseStore;
+  @Inject CreateWarehouseOperation createWarehouse;
+  @Inject ReplaceWarehouseOperation replaceWarehouse;
+  @Inject ArchiveWarehouseOperation archiveWarehouse;
+
+  @GET
+  public List&lt;Warehouse&gt; listAllWarehousesUnits() {
+<span class="fc" id="L36">    return warehouseStore.getAll().stream().map(this::toWarehouseResponse).toList();</span>
+  }
+
+  @POST
+  @Transactional
+  public Response createANewWarehouseUnit(Warehouse data) {
+<span class="fc" id="L42">    com.fulfilment.application.monolith.warehouses.domain.models.Warehouse warehouse =</span>
+<span class="fc" id="L43">        toWarehouse(data);</span>
+<span class="fc" id="L44">    createWarehouse.create(warehouse);</span>
+<span class="fc" id="L45">    return Response.status(Response.Status.CREATED)</span>
+<span class="fc" id="L46">        .entity(toWarehouseResponse(warehouse))</span>
+<span class="fc" id="L47">        .build();</span>
+  }
+
+  @GET
+  @Path(&quot;/{id}&quot;)
+  public Response getAWarehouseUnitByID(@PathParam(&quot;id&quot;) String id) {
+<span class="fc" id="L53">    com.fulfilment.application.monolith.warehouses.domain.models.Warehouse warehouse =</span>
+<span class="fc" id="L54">        warehouseStore.getById(id);</span>
+<span class="pc bpc" id="L55" title="1 of 4 branches missed.">    if (warehouse == null || warehouse.getArchivedAt() != null) {</span>
+<span class="fc" id="L56">      throw new NotFoundException(&quot;Warehouse with id of &quot; + id + &quot; does not exist.&quot;);</span>
+    }
+<span class="fc" id="L58">    return Response.ok(toWarehouseResponse(warehouse)).build();</span>
+  }
+
+  @DELETE
+  @Path(&quot;/{id}&quot;)
+  @Transactional
+  public Response archiveAWarehouseUnitByID(@PathParam(&quot;id&quot;) String id) {
+<span class="fc" id="L65">    com.fulfilment.application.monolith.warehouses.domain.models.Warehouse warehouse =</span>
+<span class="fc" id="L66">        warehouseStore.getById(id);</span>
+<span class="pc bpc" id="L67" title="2 of 4 branches missed.">    if (warehouse == null || warehouse.getArchivedAt() != null) {</span>
+<span class="nc" id="L68">      throw new NotFoundException(&quot;Warehouse with id of &quot; + id + &quot; does not exist.&quot;);</span>
+    }
+<span class="fc" id="L70">    archiveWarehouse.archive(warehouse);</span>
+<span class="fc" id="L71">    return Response.status(Response.Status.NO_CONTENT).build();</span>
+  }
+
+  @POST
+  @Path(&quot;/{businessUnitCode}/replacement&quot;)
+  @Transactional
+  public Warehouse replaceTheCurrentActiveWarehouse(
+      @PathParam(&quot;businessUnitCode&quot;) String businessUnitCode, Warehouse data) {
+<span class="fc bfc" id="L79" title="All 2 branches covered.">    if (data == null) {</span>
+<span class="fc" id="L80">      throw new BadRequestException(&quot;Replacement warehouse data is required.&quot;);</span>
+    }
+<span class="pc bpc" id="L82" title="1 of 2 branches missed.">    if (data.getBusinessUnitCode() == null</span>
+<span class="fc bfc" id="L83" title="All 2 branches covered.">        || !data.getBusinessUnitCode().equalsIgnoreCase(businessUnitCode)) {</span>
+<span class="fc" id="L84">      throw new BadRequestException(</span>
+          &quot;Replacement warehouse business unit code must match the path parameter.&quot;);
+    }
+<span class="fc" id="L87">    Warehouse replacement =</span>
+<span class="fc" id="L88">        toWarehouse(data);</span>
+<span class="fc" id="L89">    replaceWarehouse.replace(replacement);</span>
+<span class="fc" id="L90">    return toWarehouseResponse(replacement);</span>
+  }
+
+  private Warehouse toWarehouseResponse(
+      Warehouse warehouse) {
+<span class="fc" id="L95">    return Warehouse.builder()</span>
+<span class="fc" id="L96">        .id(warehouse.getId())</span>
+<span class="fc" id="L97">        .businessUnitCode(warehouse.getBusinessUnitCode())</span>
+<span class="fc" id="L98">        .location(warehouse.getLocation())</span>
+<span class="fc" id="L99">        .capacity(warehouse.getCapacity())</span>
+<span class="fc" id="L100">        .stock(warehouse.getStock())</span>
+<span class="fc" id="L101">        .build();</span>
+  }
+
+  private com.fulfilment.application.monolith.warehouses.domain.models.Warehouse toWarehouse(
+      Warehouse request) {
+<span class="fc bfc" id="L106" title="All 2 branches covered.">    if (request == null) {</span>
+<span class="fc" id="L107">      throw new BadRequestException(&quot;Warehouse data is required.&quot;);</span>
+    }
+<span class="fc" id="L109">    return com.fulfilment.application.monolith.warehouses.domain.models.Warehouse.builder()</span>
+<span class="fc" id="L110">        .businessUnitCode(request.getBusinessUnitCode())</span>
+<span class="fc" id="L111">        .location(request.getLocation())</span>
+<span class="fc" id="L112">        .capacity(request.getCapacity())</span>
+<span class="fc" id="L113">        .stock(request.getStock())</span>
+<span class="fc" id="L114">        .build();</span>
+  }
+}
+</pre><div class="footer"><span class="right">Created with <a href="http://www.jacoco.org/jacoco">JaCoCo</a> 0.8.15.202606040825</span></div></body></html>
